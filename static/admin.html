@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - YBYRÁ Biojoias</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h1 class="display-6 text-primary">
+                        <i class="fas fa-leaf me-2"></i>YBYRÁ Admin
+                    </h1>
+                    <p class="text-muted">Painel de administração</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="/" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-home me-1"></i>Ver Site
+                    </a>
+                    <button onclick="logout()" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt me-1"></i>Sair
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegação Tabs -->
+            <nav>
+                <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                    <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button">
+                        <i class="fas fa-gem me-2"></i>Produtos
+                    </button>
+                    <button class="nav-link" id="config-tab" data-bs-toggle="tab" data-bs-target="#config" type="button">
+                        <i class="fas fa-cog me-2"></i>Configurações
+                    </button>
+                    <button class="nav-link" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button">
+                        <i class="fas fa-user me-2"></i>Conta
+                    </button>
+                </div>
+            </nav>
+
+            <div class="tab-content" id="nav-tabContent">
+                <!-- Aba Produtos -->
+                <div class="tab-pane fade show active" id="products">
+                    <div class="admin-card card mt-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-gem me-2"></i>Gerenciar Produtos</h5>
+                            <button class="btn btn-primary" onclick="showProductModal()">
+                                <i class="fas fa-plus me-1"></i>Novo Produto
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Imagem</th>
+                                            <th>Nome</th>
+                                            <th>Preço</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="products-table-body">
+                                        <!-- Produtos serão carregados aqui -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Configurações -->
+                <div class="tab-pane fade" id="config">
+                    <div class="admin-card card mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Configurações do Site</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="configForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Número do WhatsApp</label>
+                                        <input type="text" class="form-control" name="whatsapp_number" placeholder="5591985880260">
+                                        <small class="text-muted">Formato: código do país + DDD + número (ex: 5591985880260)</small>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Link do Instagram</label>
+                                        <input type="url" class="form-control" name="instagram_link" placeholder="https://instagram.com/ybyrabiojoias">
+                                    </div>
+                                </div>
+
+                                <!-- Upload do Logotipo -->
+                                <div class="mb-4">
+                                    <label for="logoUpload" class="form-label fw-bold">
+                                        <i class="fas fa-image me-2"></i>Logotipo do Site
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="file" class="form-control" id="logoUpload" accept="image/*">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="uploadLogo()">
+                                            <i class="fas fa-upload me-1"></i>Enviar
+                                        </button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <img id="currentLogo" src="/static/images/logo-ybyra.png" alt="Logo atual" style="max-height: 60px; border-radius: 8px;">
+                                    </div>
+                                    <small class="text-muted">Recomendado: PNG ou JPG, fundo transparente preferível</small>
+                                </div>
+
+                                <!-- Upload do Banner Principal -->
+                                <div class="mb-4">
+                                    <label for="bannerUpload" class="form-label fw-bold">
+                                        <i class="fas fa-image me-2"></i>Imagem do Banner Principal da Página Inicial
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="file" class="form-control" id="bannerUpload" accept="image/*">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="uploadBanner()">
+                                            <i class="fas fa-upload me-1"></i>Enviar
+                                        </button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <img id="currentBanner" src="/static/images/maria-feira.jpeg" alt="Banner atual" style="max-height: 120px; max-width: 300px; border-radius: 8px; object-fit: cover;">
+                                    </div>
+                                    <small class="text-muted">Recomendado: 800x600px ou superior. Esta imagem aparecerá no banner verde da página inicial.</small>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save me-1"></i>Salvar Configurações
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Conta -->
+                <div class="tab-pane fade" id="account">
+                    <div class="admin-card card mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Configurações da Conta</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Nova Senha</label>
+                                    <input type="password" class="form-control" name="new_password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Confirmar Nova Senha</label>
+                                    <input type="password" class="form-control" name="confirm_password" required>
+                                </div>
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-key me-1"></i>Alterar Senha
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Produto -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel">Novo Produto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <input type="hidden" id="productId" name="id">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nome do Produto</label>
+                                <input type="text" class="form-control" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Preço (R$)</label>
+                                <input type="number" class="form-control" name="price" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Descrição</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Imagem do Produto</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="image_url" placeholder="URL da imagem">
+                                <button type="button" class="btn btn-outline-secondary" onclick="uploadProductImage()">
+                                    <i class="fas fa-upload"></i>
+                                </button>
+                            </div>
+                            <div id="imagePreview" class="mt-2"></div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Link do WhatsApp para compra</label>
+                            <input type="text" class="form-control" name="whatsapp_link" placeholder="https://wa.me/5591985880260?text=Quero este produto">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProduct()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input de Upload Oculto -->
+    <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this)">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUploadTarget = null;
+        
+        // Carregar dados iniciais
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            loadConfig();
+        });
+
+        // Função de logout
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/login';
+            } catch (error) {
+                console.error('Erro ao fazer logout:', error);
+            }
+        }
+
+        // Carregar produtos
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products');
+                const products = await response.json();
+                
+                const tbody = document.getElementById('products-table-body');
+                tbody.innerHTML = products.map(product => `
+                    <tr>
+                        <td>
+                            <img src="${product.image_url || '/placeholder.svg?height=50&width=50'}" 
+                                 class="rounded" width="50" height="50" alt="${product.name}">
+                        </td>
+                        <td>${product.name}</td>
+                        <td>R$ ${product.price.toFixed(2)} <small class="text-muted">(Admin)</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editProduct(${product.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+            }
+        }
+
+        // Carregar configurações
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                
+                const form = document.getElementById('configForm');
+                Object.keys(config).forEach(key => {
+                    const input = form.querySelector(`[name="${key}"]`);
+                    if (input) {
+                        input.value = config[key] || '';
+                    }
+                });
+                
+                // Carregar imagens atuais
+                if (config.logo_url) {
+                    document.getElementById('currentLogo').src = config.logo_url;
+                }
+
+                // Carregar banner atual
+                if (config.banner_image) {
+                    document.getElementById('currentBanner').src = config.banner_image;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar configurações:', error);
+            }
+        }
+
+        // Mostrar modal de produto
+        function showProductModal(productId = null) {
+            const modal = new bootstrap.Modal(document.getElementById('productModal'));
+            const form = document.getElementById('productForm');
+            
+            if (productId) {
+                document.getElementById('productModalLabel').textContent = 'Editar Produto';
+                loadProductData(productId);
+            } else {
+                document.getElementById('productModalLabel').textContent = 'Novo Produto';
+                form.reset();
+                document.getElementById('productId').value = '';
+                document.getElementById('imagePreview').innerHTML = '';
+            }
+            
+            modal.show();
+        }
+
+        // Carregar dados do produto para edição
+        async function loadProductData(productId) {
+            try {
+                const response = await fetch(`/api/products/${productId}`);
+                const product = await response.json();
+                
+                const form = document.getElementById('productForm');
+                Object.keys(product).forEach(key => {
+                    const input = form.querySelector(`[name="${key}"]`);
+                    if (input) {
+                        input.value = product[key] || '';
+                    }
+                });
+                
+                document.getElementById('productId').value = product.id;
+                
+                if (product.image_url) {
+                    document.getElementById('imagePreview').innerHTML = `
+                        <img src="${product.image_url}" class="upload-preview" alt="Preview">
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar produto:', error);
+            }
+        }
+
+        // Editar produto
+        function editProduct(productId) {
+            showProductModal(productId);
+        }
+
+        // Deletar produto
+        async function deleteProduct(productId) {
+            if (!confirm('Tem certeza que deseja excluir este produto?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Produto excluído com sucesso!', 'success');
+                    loadProducts();
+                } else {
+                    showAlert('Erro ao excluir produto.', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao excluir produto:', error);
+                showAlert('Erro ao excluir produto.', 'danger');
+            }
+        }
+
+        // Salvar produto
+        async function saveProduct() {
+            const form = document.getElementById('productForm');
+            const formData = new FormData(form);
+            const productId = document.getElementById('productId').value;
+            
+            const productData = {};
+            formData.forEach((value, key) => {
+                if (key !== 'id') {
+                    productData[key] = value;
+                }
+            });
+            
+            productData.price = parseFloat(productData.price);
+            
+            console.log('💾 Salvando produto:', productData);
+            
+            try {
+                let url = '/api/products';
+                let method = 'POST';
+                
+                if (productId) {
+                    url = `/api/products/${productId}`;
+                    method = 'PUT';
+                }
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(productData),
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✅ Produto salvo com sucesso');
+                    if (productData.image_url) {
+                        console.log('🖼️ URL da imagem salva:', productData.image_url);
+                    }
+                    showAlert('Produto salvo com sucesso!', 'success');
+                    loadProducts();
+                    
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('productModal'));
+                    modal.hide();
+                } else {
+                    console.error('❌ Erro ao salvar:', result);
+                    showAlert('Erro ao salvar produto.', 'danger');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao salvar produto:', error);
+                showAlert('Erro ao salvar produto: ' + error.message, 'danger');
+            }
+        }
+
+        // Upload de banner
+        function uploadBanner() {
+            currentUploadTarget = 'banner';
+            document.getElementById('fileInput').click();
+        }
+
+        // Upload de imagem de produto
+        function uploadProductImage() {
+            currentUploadTarget = 'product';
+            document.getElementById('fileInput').click();
+        }
+
+        // Manipular upload de arquivo
+        async function handleFileUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            console.log('📤 Iniciando upload:', file.name);
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('📥 Resposta do upload:', result);
+                
+                if (result.success) {
+                    console.log('✅ URL da imagem:', result.url);
+                    
+                    if (currentUploadTarget === 'banner') {
+                        // Atualizar configuração do banner
+                        await fetch('/api/config', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                banner_image: result.url
+                            })
+                        });
+                        
+                        document.getElementById('currentBanner').src = result.url;
+                        showAlert('Banner principal atualizado com sucesso!', 'success');
+                    } else if (currentUploadTarget === 'product') {
+                        document.querySelector('[name="image_url"]').value = result.url;
+                        document.getElementById('imagePreview').innerHTML = `
+                            <img src="${result.url}" class="upload-preview" alt="Preview">
+                        `;
+                        showAlert('Imagem do produto enviada com sucesso!', 'success');
+                        console.log('✅ Imagem do produto configurada:', result.url);
+                    }
+                } else {
+                    console.error('❌ Erro no upload:', result.error);
+                    showAlert('Erro ao enviar imagem: ' + result.error, 'danger');
+                }
+            } catch (error) {
+                console.error('❌ Erro no upload:', error);
+                showAlert('Erro ao enviar imagem: ' + error.message, 'danger');
+            }
+            
+            input.value = '';
+        }
+
+        // Salvar configurações
+        document.getElementById('configForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const config = {};
+            formData.forEach((value, key) => {
+                config[key] = value;
+            });
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(config),
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Configurações salvas com sucesso!', 'success');
+                } else {
+                    showAlert('Erro ao salvar configurações.', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao salvar configurações:', error);
+                showAlert('Erro ao salvar configurações.', 'danger');
+            }
+        });
+
+        // Alterar senha
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const newPassword = this.querySelector('[name="new_password"]').value;
+            const confirmPassword = this.querySelector('[name="confirm_password"]').value;
+            
+            if (newPassword !== confirmPassword) {
+                showAlert('As senhas não coincidem.', 'danger');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ new_password: newPassword }),
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Senha alterada com sucesso!', 'success');
+                    this.reset();
+                } else {
+                    showAlert('Erro ao alterar senha.', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao alterar senha:', error);
+                showAlert('Erro ao alterar senha.', 'danger');
+            }
+        });
+
+        // Função para mostrar alertas
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.maxWidth = '400px';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Upload do logotipo
+        async function uploadLogo() {
+            const fileInput = document.getElementById('logoUpload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Por favor, selecione uma imagem');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Atualizar configuração do logo
+                    await fetch('/api/config', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            logo_url: result.url
+                        })
+                    });
+                    
+                    document.getElementById('currentLogo').src = result.url;
+                    fileInput.value = '';
+                    
+                    showAlert('Logotipo atualizado com sucesso!', 'success');
+                } else {
+                    showAlert('Erro ao fazer upload: ' + result.error, 'danger');
+                }
+            } catch (error) {
+                showAlert('Erro ao fazer upload: ' + error.message, 'danger');
+            }
+        }
+    </script>
+</body>
+</html>
